@@ -5,12 +5,13 @@
   "version": "0.1.0",
   "author": "Lunar Sabbath",
   "license": "MIT",
-  "description": "Offline moon phase, calendar, cycle, and eclipse companion with configurable lunar Sabbath rules.",
+  "description": "Offline moon phase, calendar, cycle, and events companion with configurable lunar Sabbath rules.",
   "keywords": [
     "moon",
     "lunar",
     "sabbath",
     "calendar",
+    "events",
     "eclipse",
     "offline",
     "bar-widget",
@@ -24,7 +25,7 @@
   },
   "barWidget": {
     "displayName": "Lunar Sabbath",
-    "description": "Drawn moon phase with a calendar, lunar cycle, eclipses, and selectable Sabbath rules.",
+    "description": "Drawn moon phase with a calendar, lunar cycle, events, and selectable Sabbath rules.",
     "category": "Info",
     "aliases": [
       "moon",
@@ -32,6 +33,7 @@
       "sabbath",
       "phase",
       "calendar",
+      "events",
       "eclipse"
     ],
     "allowMultiple": false,

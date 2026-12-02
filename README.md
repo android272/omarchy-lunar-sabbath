@@ -1,6 +1,6 @@
 # Lunar Sabbath
 
-An offline Omarchy bar plugin for the Moon: phase, calendar, lunar cycle, eclipses, and local moonrise and moonset. Configurable Sabbath rules are part of the same widget, so one plugin covers both the astronomy and the counting systems.
+An offline Omarchy bar plugin for the Moon: phase, calendar, lunar cycle, events, and local moonrise and moonset. Configurable Sabbath rules are part of the same widget, so one plugin covers both the astronomy and the counting systems.
 
 The plugin does not decide which Sabbath count is correct. The active rule is labeled on the panel, and switching rules updates the gold highlighting and the Sabbath lists.
 
@@ -19,13 +19,13 @@ Extra labels are hidden when the bar is vertical. The mode still cycles, and the
 
 ## Panel
 
-Tonight, Calendar, Cycle, Sabbaths, and Eclipses share one selected date. The Cycle tab draws one lunar month, new moon to new moon, with the dates of the principal phases and cards that open those dates on Tonight. The Sabbaths tab lists the next eight Sabbaths from the selected date, starting with the first one on or after it. Countdowns are measured from today, and Sabbaths already past read `past`. The keyboard button to the left of Settings opens the hotkey list. Settings open from the cog button. Either menu closes from its X button.
+Tonight, Calendar, Cycle, Sabbaths, and Events share one selected date. The Cycle tab draws one lunar month, new moon to new moon, with the dates of the principal phases and cards that open those dates on Tonight. The Sabbaths tab lists the next eight Sabbaths from the selected date, starting with the first one on or after it. Countdowns are measured from today, and Sabbaths already past read `past`. The keyboard button to the left of Settings opens the hotkey list. Settings open from the cog button. Either menu closes from its X button.
 
 Keyboard, when the panel is open and a text field is not focused:
 
 | Key | Action |
 | --- | --- |
-| 1–5 | Tonight, Calendar, Cycle, Sabbaths, Eclipses |
+| 1–5 | Tonight, Calendar, Cycle, Sabbaths, Events |
 | Left / H, Right / L | Previous or next day |
 | Up / K, Down / J | Previous or next week |
 | T | Today |
@@ -59,9 +59,17 @@ Moonrise, moonset, and local eclipse visibility use a latitude, longitude, and I
 
 Settings can search a small built-in city list, save a place entered by hand, or clear the active location while keeping saved places. Times are 24-hour.
 
-## Eclipses
+## Events
 
-The next lunar and solar eclipses are estimated offline from the same low-precision Sun and Moon used for the phase. The list follows the selected date, so navigating forward drops eclipses already past and brings the following ones into view. Countdowns are measured from today, so they stay the same as you navigate, and eclipses already past read `past`. The panel labels those times as approximate. Penumbral lunar eclipses are included and described as subtle. A solar eclipse's global type can differ from what is visible at the saved location.
+The Events tab shows the next few notable events after the selected date, in chronological order. Countdowns are measured from today, so they stay the same as you navigate, and events already past read `past`. Times are offline approximations.
+
+- **Solar and lunar eclipses.** Estimated from the same low-precision Sun and Moon used for the phase. Total lunar eclipses are labeled **Blood Moons** and drawn with a red ring/tinted moon. Penumbral lunar eclipses are included and described as subtle. A solar eclipse's global type can differ from what is visible at the saved location.
+- **Supermoons and Micromoons.** Full moons that are unusually close to or far from Earth, using a distance threshold and labeled with the Moon's distance.
+- **Blue Moons and Black Moons.** Calendar-month definition: the second full moon or second new moon in a calendar month.
+- **Perigee and Apogee.** The Moon's closest and farthest approach in an anomalistic cycle.
+- **Solstices and Equinoxes.** Seasonal Sun events, included because they are useful nearby astronomical markers.
+
+Each card draws the Moon on the left at that event's phase, with a subtle size cue for closer/farther events.
 
 ## Install
 

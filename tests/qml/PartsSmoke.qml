@@ -4,7 +4,7 @@ import "../../TonightView.qml"
 import "../../CalendarView.qml"
 import "../../CycleView.qml"
 import "../../SabbathsView.qml"
-import "../../EclipsesView.qml"
+import "../../EventsView.qml"
 import "../../SettingsView.qml"
 import "../../HotkeysView.qml"
 
@@ -45,9 +45,9 @@ Item {
     ruleShort: model.view && model.view.rule ? model.view.rule.short : ""
   }
 
-  EclipsesView {
+  EventsView {
     width: 460
-    eclipses: model.view ? model.view.eclipses : []
+    events: model.view ? model.view.events : []
   }
 
   HotkeysView {

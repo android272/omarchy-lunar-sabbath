@@ -87,7 +87,7 @@ Column {
     { id: "calendar", key: "2", action: "Calendar" },
     { id: "cycle", key: "3", action: "Cycle" },
     { id: "sabbaths", key: "4", action: "Sabbaths" },
-    { id: "eclipses", key: "5", action: "Eclipses" },
+    { id: "events", key: "5", action: "Events" },
     { id: "prev-day", key: "LEFT", action: "Previous day" },
     { id: "prev-day", key: "H", action: "Previous day" },
     { id: "next-day", key: "RIGHT", action: "Next day" },

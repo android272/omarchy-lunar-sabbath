@@ -34,7 +34,7 @@ qml_files=(
   CalendarView.qml
   CycleView.qml
   SabbathsView.qml
-  EclipsesView.qml
+  EventsView.qml
   HotkeysView.qml
   SettingsView.qml
   CoordField.qml

@@ -14,7 +14,12 @@ Item {
   property color shadowColor: Color.popups.background
   property color rimColor: Color.popups.text
   property bool sabbath: false
+  property string accent: ""
   readonly property color gold: "#e0b44c"
+  readonly property color redAccent: "#d05a5a"
+  readonly property color blueAccent: "#6ea8ff"
+  readonly property color accentColor: root.accent === "red" ? root.redAccent : (root.accent === "blue" ? root.blueAccent : "transparent")
+  readonly property bool hasAccent: root.accent === "red" || root.accent === "blue"
 
   signal painted()
 
@@ -28,6 +33,7 @@ Item {
   onShadowColorChanged: canvas.requestPaint()
   onRimColorChanged: canvas.requestPaint()
   onSabbathChanged: canvas.requestPaint()
+  onAccentChanged: canvas.requestPaint()
 
   function normalizedAngle(angleDeg) {
     return ((angleDeg % 360) + 360) % 360
@@ -99,8 +105,9 @@ Item {
       var r = side * 0.46
       var cx = width / 2
       var cy = height / 2
-      var lit = root.sabbath ? root.gold : root.litColor
-      var rim = root.sabbath ? root.gold : root.rimColor
+      var accent = root.hasAccent ? root.accentColor : "transparent"
+      var lit = root.hasAccent ? accent : (root.sabbath ? root.gold : root.litColor)
+      var rim = root.hasAccent ? accent : (root.sabbath ? root.gold : root.rimColor)
 
       ctx.beginPath()
       ctx.arc(cx, cy, r, 0, Math.PI * 2)
@@ -118,9 +125,9 @@ Item {
       }
       ctx.restore()
 
-      if (root.isNewMoon(root.phaseAngleDeg)) {
+      if (root.isNewMoon(root.phaseAngleDeg) || root.hasAccent) {
         // A 1px stroke disappears into the bar icon. Keep the ring inside the disk.
-        var rimWidth = Math.max(1.8, side * 0.055)
+        var rimWidth = Math.max(1.8, side * (root.hasAccent ? 0.065 : 0.055))
         ctx.beginPath()
         ctx.arc(cx, cy, r - rimWidth / 2, 0, Math.PI * 2)
         ctx.lineWidth = rimWidth

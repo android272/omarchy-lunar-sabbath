@@ -68,14 +68,15 @@ Ui.Panel {
   }
 
   function showView(name) {
+    var view = name === "eclipses" ? "events" : name
     root.showingSettings = false
     root.showingHotkeys = false
     calendarView.closePicker()
-    root.activeView = name
+    root.activeView = view
     // An explicit tab wins over a queued N, F, or B landing.
     if (root.model) {
       root.model.pendingView = ""
-      root.model.setLastView(name)
+      root.model.setLastView(view)
     }
     mainFlick.contentY = 0
     if (root.opened) keyCatcher.forceActiveFocus()
@@ -137,7 +138,7 @@ Ui.Panel {
     }
     root.showingHotkeys = false
     root.showingSettings = false
-    if (id === "tonight" || id === "calendar" || id === "cycle" || id === "sabbaths" || id === "eclipses") {
+    if (id === "tonight" || id === "calendar" || id === "cycle" || id === "sabbaths" || id === "events" || id === "eclipses") {
       root.showView(id)
       return
     }
@@ -179,7 +180,7 @@ Ui.Panel {
     anchorItem: root.anchorItem
     bar: root.bar
     owner: root.barIdentity
-    // 500 keeps the Cycle and Eclipses labels intact. At 460 those two tabs elide.
+    // 500 keeps the Cycle and Events labels intact. At 460 those two tabs elide.
     contentWidth: fittedContentWidth(Style.space(500), Style.space(560))
     // Day navigation is pinned to the card floor, outside the scrolling
     // column, so every tab keeps it in view. Count that row in the fitted
@@ -244,7 +245,7 @@ Ui.Panel {
         else if (key === "2") root.showView("calendar")
         else if (key === "3") root.showView("cycle")
         else if (key === "4") root.showView("sabbaths")
-        else if (key === "5") root.showView("eclipses")
+        else if (key === "5") root.showView("events")
         else if (key === "t") root.model.jumpToday()
         else if (key === "n") root.model.jumpToPhase(0)
         else if (key === "f") root.model.jumpToPhase(180)
@@ -357,7 +358,7 @@ Ui.Panel {
                   { id: "calendar", label: "Calendar", icon: String.fromCodePoint(0xF00ED) },
                   { id: "cycle", label: "Cycle", icon: String.fromCodePoint(0xF0F67, 0xF0F62, 0xF0F65) },
                   { id: "sabbaths", label: "Sabbaths", icon: String.fromCodePoint(0xF0238) },
-                  { id: "eclipses", label: "Eclipses", icon: String.fromCodePoint(0xE368) }
+                  { id: "events", label: "Events", icon: String.fromCodePoint(0xE368) }
                 ]
                 delegate: TextButton {
                   required property var modelData
@@ -410,9 +411,9 @@ Ui.Panel {
               onPickDate: function (iso) { if (root.model) root.model.selectDate(iso) }
             }
 
-            EclipsesView {
-              visible: !root.showingOverlay && root.activeView === "eclipses"
-              eclipses: root.model && root.model.view ? root.model.view.eclipses : []
+            EventsView {
+              visible: !root.showingOverlay && root.activeView === "events"
+              events: root.model && root.model.view ? root.model.view.events : []
             }
 
             HotkeysView {

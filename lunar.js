@@ -298,6 +298,125 @@ function illuminationOf(jd) {
   return (1 - Math.cos(psi * RAD)) / 2
 }
 
+var EARTH_RADIUS_KM = 6371
+var SUPERMOOON_KM = 360000
+var MICROMOON_KM = 405000
+
+function moonDistanceKm(jd) {
+  return bodies(jd).moonR * EARTH_RADIUS_KM
+}
+
+function moonDistanceResidual(jd) {
+  // Derivative sign proxy: compare nearby samples through minimize/maximize.
+  return bodies(jd).moonR
+}
+
+function findMoonDistanceExtremum(centerJd, wantMin) {
+  var span = 14
+  var step = 0.5
+  var bestJd = centerJd
+  var best = wantMin ? 1e9 : -1e9
+  var t
+  for (t = centerJd - span; t <= centerJd + span; t += step) {
+    var r = bodies(t).moonR
+    if (wantMin ? r < best : r > best) {
+      best = r
+      bestJd = t
+    }
+  }
+  var lo = bestJd - step
+  var hi = bestJd + step
+  var i
+  for (i = 0; i < 40; i++) {
+    var m1 = lo + (hi - lo) / 3
+    var m2 = hi - (hi - lo) / 3
+    var r1 = bodies(m1).moonR
+    var r2 = bodies(m2).moonR
+    if (wantMin ? r1 < r2 : r1 > r2) hi = m2
+    else lo = m1
+  }
+  var jd = (lo + hi) / 2
+  return { jd: jd, distanceKm: bodies(jd).moonR * EARTH_RADIUS_KM }
+}
+
+function nextPerigee(jd) {
+  // Anomalistic month is ~27.55455 days; start from a near guess.
+  var guess = jd + 13
+  var prev = findMoonDistanceExtremum(guess, true)
+  if (prev.jd <= jd + 0.01) prev = findMoonDistanceExtremum(prev.jd + 27.55455, true)
+  return prev
+}
+
+function nextApogee(jd) {
+  var guess = jd + 13
+  var prev = findMoonDistanceExtremum(guess, true)
+  var ap = findMoonDistanceExtremum(prev.jd + 13.777275, false)
+  if (ap.jd <= jd + 0.01) ap = findMoonDistanceExtremum(ap.jd + 27.55455, false)
+  return ap
+}
+
+function previousPerigee(jd) {
+  var p = findMoonDistanceExtremum(jd - 13, true)
+  if (p.jd > jd - 0.01) p = findMoonDistanceExtremum(p.jd - 27.55455, true)
+  return p
+}
+
+function previousApogee(jd) {
+  var a = findMoonDistanceExtremum(jd - 13, false)
+  if (a.jd > jd - 0.01) a = findMoonDistanceExtremum(a.jd - 27.55455, false)
+  return a
+}
+
+function sunLongitudeResidual(target) {
+  return function (jd) {
+    return wrap180(bodies(jd).sunLon - target)
+  }
+}
+
+function nextSunLongitudeJd(jd, targetDeg) {
+  var lon = bodies(jd).sunLon
+  var ahead = wrap360(targetDeg - lon)
+  if (ahead < 0.05) ahead += 360
+  // Sun moves ~0.9856 deg/day.
+  return refineCrossing(sunLongitudeResidual(targetDeg), jd + ahead / 0.9856, 3)
+}
+
+function previousSunLongitudeJd(jd, targetDeg) {
+  var lon = bodies(jd).sunLon
+  var behind = wrap360(lon - targetDeg)
+  if (behind < 0.05) behind += 360
+  return refineCrossing(sunLongitudeResidual(targetDeg), jd - behind / 0.9856, 3)
+}
+
+function seasonEventsBetween(startJd, endJd) {
+  var targets = [
+    { angle: 0, name: "March Equinox", note: "Sun crosses the celestial equator northward." },
+    { angle: 90, name: "June Solstice", note: "Sun reaches its northernmost declination." },
+    { angle: 180, name: "September Equinox", note: "Sun crosses the celestial equator southward." },
+    { angle: 270, name: "December Solstice", note: "Sun reaches its southernmost declination." }
+  ]
+  var events = []
+  var i
+  for (i = 0; i < targets.length; i++) {
+    var jd = nextSunLongitudeJd(startJd - 1, targets[i].angle)
+    var guard = 0
+    while (jd < endJd + 1 && guard < 6) {
+      if (jd >= startJd && jd <= endJd) {
+        events.push({
+          kind: "season",
+          name: targets[i].name,
+          jd: jd,
+          note: targets[i].note
+        })
+      }
+      jd = nextSunLongitudeJd(jd + 80, targets[i].angle)
+      guard += 1
+    }
+  }
+  events.sort(function (a, b) { return a.jd - b.jd })
+  return events
+}
+
 function phaseName(angle) {
   var a = wrap360(angle)
   if (a < 11 || a >= 349) return "New Moon"
@@ -564,8 +683,14 @@ function displayModes() {
   ]
 }
 
+function normalizeView(id) {
+  if (id === "eclipses") return "events"
+  return id
+}
+
 function knownView(id) {
-  return id === "tonight" || id === "calendar" || id === "cycle" || id === "sabbaths" || id === "eclipses"
+  var v = normalizeView(id)
+  return v === "tonight" || v === "calendar" || v === "cycle" || v === "sabbaths" || v === "events"
 }
 
 function ruleById(id) {
@@ -1370,10 +1495,325 @@ function localEclipseView(event, latitude, longitude, timeZone) {
   return "Visible here as a " + localType + " eclipse. About " + pct + "% of the Sun's disk is covered."
 }
 
+function formatKm(km) {
+  return Math.round(km).toLocaleString("en-US") + " km"
+}
+
+function moonAppearance(jd, accent) {
+  var angle = unsignedElongation(jd)
+  var r = bodies(jd).moonR
+  var mean = 60.2666
+  // Subtle apparent-size cue; keep it within a fixed card slot.
+  var scale = clamp(mean / r, 0.92, 1.08)
+  return {
+    phaseAngleDeg: angle,
+    accent: accent || "",
+    apparentScale: scale,
+    distanceKm: Math.round(r * EARTH_RADIUS_KM)
+  }
+}
+
+function eclipseTitle(event) {
+  if (event.kind === "lunar" && event.type.indexOf("Total") === 0) return "Blood Moon"
+  return event.type
+}
+
+function eclipseSubtitle(event) {
+  if (event.kind === "lunar" && event.type.indexOf("Total") === 0) return "Total lunar eclipse"
+  return event.kind === "solar" ? "Solar eclipse" : "Lunar eclipse"
+}
+
+function eclipseAccent(event) {
+  if (event.kind === "lunar" && event.type.indexOf("Total") === 0) return "red"
+  return ""
+}
+
+function eclipseEvent(event, nowMs, timeZone, latitude, longitude) {
+  var ms = unixMsFromJd(event.jd)
+  var shadow = event.type.indexOf("Penumbral") === 0
+    ? "of the Moon in the penumbra"
+    : (event.kind === "lunar" ? "of the Moon in Earth's umbra" : "of the Sun's disk")
+  var duration = formatDuration(event.durationHours)
+  return {
+    kind: event.kind === "lunar" ? "eclipse-lunar" : "eclipse-solar",
+    title: eclipseTitle(event),
+    subtitle: eclipseSubtitle(event),
+    type: event.type,
+    utcMs: ms,
+    whenLabel: formatInstant(ms, timeZone),
+    countdown: countdownHours(ms, nowMs),
+    obscuration: Math.round(event.obscuration * 100),
+    obscurationLabel: Math.round(event.obscuration * 100) + "% " + shadow,
+    magnitudeLabel: "Magnitude " + (Math.round(event.magnitude * 100) / 100).toFixed(2),
+    durationLabel: duration ? ("Duration " + duration) : "",
+    visibility: localEclipseView(event, latitude, longitude, timeZone),
+    note: event.kind === "lunar" && event.type.indexOf("Total") === 0
+      ? "A blood moon is a total lunar eclipse. Earth's atmosphere reddens the Moon during totality."
+      : (event.kind === "lunar" && event.type.indexOf("Penumbral") === 0
+        ? "A penumbral eclipse only dims the Moon a little."
+        : "Greatest eclipse is the global peak. Local timing can differ."),
+    moon: moonAppearance(event.jd, eclipseAccent(event))
+  }
+}
+
+function seasonEvent(event, nowMs, timeZone) {
+  var ms = unixMsFromJd(event.jd)
+  return {
+    kind: "season",
+    title: event.name,
+    subtitle: "Seasonal event",
+    type: event.name,
+    utcMs: ms,
+    whenLabel: formatInstant(ms, timeZone),
+    countdown: countdownHours(ms, nowMs),
+    obscurationLabel: "",
+    magnitudeLabel: "",
+    durationLabel: "",
+    visibility: "",
+    note: event.note + " Offline approximation.",
+    moon: moonAppearance(event.jd, "")
+  }
+}
+
+function perigeeApogeeEventsBetween(startJd, endJd) {
+  var events = []
+  var jd = startJd - 28
+  var guard = 0
+  var lastP = -1e9
+  var lastA = -1e9
+  while (jd < endJd + 28 && guard < 40) {
+    var p = findMoonDistanceExtremum(jd, true)
+    if (p.jd > lastP + 20 && p.jd >= startJd && p.jd <= endJd) {
+      events.push({ kind: "perigee", jd: p.jd, distanceKm: p.distanceKm })
+      lastP = p.jd
+    }
+    var a = findMoonDistanceExtremum(jd + 14, false)
+    if (a.jd > lastA + 20 && a.jd >= startJd && a.jd <= endJd) {
+      events.push({ kind: "apogee", jd: a.jd, distanceKm: a.distanceKm })
+      lastA = a.jd
+    }
+    jd += 27.55455
+    guard += 1
+  }
+  events.sort(function (a, b) { return a.jd - b.jd })
+  return events
+}
+
+function distanceEvent(event, nowMs, timeZone) {
+  var ms = unixMsFromJd(event.jd)
+  var isPerigee = event.kind === "perigee"
+  return {
+    kind: event.kind,
+    title: isPerigee ? "Perigee" : "Apogee",
+    subtitle: isPerigee ? "Closest Moon approach" : "Farthest Moon approach",
+    type: isPerigee ? "Lunar perigee" : "Lunar apogee",
+    utcMs: ms,
+    whenLabel: formatInstant(ms, timeZone),
+    countdown: countdownHours(ms, nowMs),
+    obscurationLabel: "",
+    magnitudeLabel: formatKm(event.distanceKm),
+    durationLabel: "",
+    visibility: "",
+    note: isPerigee
+      ? "The Moon is at its closest point in this anomalistic cycle. Offline approximation."
+      : "The Moon is at its farthest point in this anomalistic cycle. Offline approximation.",
+    moon: moonAppearance(event.jd, "")
+  }
+}
+
+function calendarMoonEventsBetween(startJd, endJd, timeZone) {
+  var events = []
+  var seen = {}
+  var jd = startJd - 35
+  var guard = 0
+  while (jd < endJd + 35 && guard < 30) {
+    var full = nextPhaseJd(jd, 180)
+    var fullMs = unixMsFromJd(full)
+    var fullIso = localIso(fullMs, timeZone)
+    var fullParts = parseIso(fullIso)
+    if (fullParts) {
+      var monthKey = fullParts.year + "-" + fullParts.month
+      var fullKey = "blue-" + monthKey
+      // Count full moons in that calendar month.
+      if (!seen[fullKey]) {
+        seen[fullKey] = true
+        var monthStart = jdFromUnixMs(utcMsFromLocal(fullParts.year, fullParts.month, 1, 0, 0, timeZone)) - 0.1
+        var nextMonth = fullParts.month === 12
+          ? utcMsFromLocal(fullParts.year + 1, 1, 1, 0, 0, timeZone)
+          : utcMsFromLocal(fullParts.year, fullParts.month + 1, 1, 0, 0, timeZone)
+        var monthEnd = jdFromUnixMs(nextMonth) + 0.1
+        var scan = monthStart - 2
+        var fulls = []
+        var sguard = 0
+        while (scan < monthEnd + 2 && sguard < 6) {
+          var f = nextPhaseJd(scan, 180)
+          var fMs = unixMsFromJd(f)
+          var fIso = localIso(fMs, timeZone)
+          var fp = parseIso(fIso)
+          if (fp && fp.year === fullParts.year && fp.month === fullParts.month) {
+            if (!fulls.some(function (x) { return Math.abs(x.jd - f) < 0.5; })) fulls.push({ jd: f, ms: fMs, iso: fIso })
+          }
+          scan = f + 1
+          sguard += 1
+        }
+        fulls.sort(function (a, b) { return a.jd - b.jd })
+        if (fulls.length >= 2 && fulls[1].jd >= startJd && fulls[1].jd <= endJd) {
+          events.push({
+            kind: "blue-moon",
+            jd: fulls[1].jd,
+            note: "Second full moon in " + MONTHS[fullParts.month - 1] + ". Calendar-month definition."
+          })
+        }
+      }
+    }
+
+    var neu = nextPhaseJd(jd, 0)
+    var neuMs = unixMsFromJd(neu)
+    var neuIso = localIso(neuMs, timeZone)
+    var neuParts = parseIso(neuIso)
+    if (neuParts) {
+      var nmonthKey = neuParts.year + "-" + neuParts.month
+      var neuKey = "black-" + nmonthKey
+      if (!seen[neuKey]) {
+        seen[neuKey] = true
+        var nMonthStart = jdFromUnixMs(utcMsFromLocal(neuParts.year, neuParts.month, 1, 0, 0, timeZone)) - 0.1
+        var nNextMonth = neuParts.month === 12
+          ? utcMsFromLocal(neuParts.year + 1, 1, 1, 0, 0, timeZone)
+          : utcMsFromLocal(neuParts.year, neuParts.month + 1, 1, 0, 0, timeZone)
+        var nMonthEnd = jdFromUnixMs(nNextMonth) + 0.1
+        var nscan = nMonthStart - 2
+        var news = []
+        var nsguard = 0
+        while (nscan < nMonthEnd + 2 && nsguard < 6) {
+          var n = nextPhaseJd(nscan, 0)
+          var nMs = unixMsFromJd(n)
+          var nIso = localIso(nMs, timeZone)
+          var np = parseIso(nIso)
+          if (np && np.year === neuParts.year && np.month === neuParts.month) {
+            if (!news.some(function (x) { return Math.abs(x.jd - n) < 0.5; })) news.push({ jd: n, ms: nMs, iso: nIso })
+          }
+          nscan = n + 1
+          nsguard += 1
+        }
+        news.sort(function (a, b) { return a.jd - b.jd })
+        if (news.length >= 2 && news[1].jd >= startJd && news[1].jd <= endJd) {
+          events.push({
+            kind: "black-moon",
+            jd: news[1].jd,
+            note: "Second new moon in " + MONTHS[neuParts.month - 1] + ". Calendar-month definition."
+          })
+        }
+      }
+    }
+    jd = full + 1
+    guard += 1
+  }
+  return events
+}
+
+function syzygyDistanceEventsBetween(startJd, endJd) {
+  var events = []
+  var jd = startJd - 30
+  var guard = 0
+  while (jd < endJd + 30 && guard < 40) {
+    var full = nextPhaseJd(jd, 180)
+    if (full >= startJd && full <= endJd) {
+      var distKm = moonDistanceKm(full)
+      if (distKm <= SUPERMOOON_KM) {
+        events.push({
+          kind: "supermoon",
+          jd: full,
+          distanceKm: distKm,
+          note: "Full moon within " + Math.round(SUPERMOOON_KM / 1000) + ",000 km of Earth (" + formatKm(distKm) + "). Distance-threshold definition."
+        })
+      } else if (distKm >= MICROMOON_KM) {
+        events.push({
+          kind: "micromoon",
+          jd: full,
+          distanceKm: distKm,
+          note: "Full moon at or beyond " + Math.round(MICROMOON_KM / 1000) + ",000 km from Earth (" + formatKm(distKm) + "). Distance-threshold definition."
+        })
+      }
+    }
+    jd = full + 1
+    guard += 1
+  }
+  return events
+}
+
+function simpleEvent(event, nowMs, timeZone) {
+  var ms = unixMsFromJd(event.jd)
+  var title = event.kind
+  var subtitle = ""
+  var accent = ""
+  var magnitudeLabel = ""
+  if (event.kind === "supermoon") { title = "Supermoon"; subtitle = "Full moon near perigee"; }
+  if (event.kind === "micromoon") { title = "Micromoon"; subtitle = "Full moon near apogee"; }
+  if (event.kind === "blue-moon") { title = "Blue Moon"; subtitle = "Second full moon in a month"; accent = "blue"; }
+  if (event.kind === "black-moon") { title = "Black Moon"; subtitle = "Second new moon in a month"; }
+  if (event.distanceKm) magnitudeLabel = formatKm(event.distanceKm)
+  return {
+    kind: event.kind,
+    title: title,
+    subtitle: subtitle,
+    type: title,
+    utcMs: ms,
+    whenLabel: formatInstant(ms, timeZone),
+    countdown: countdownHours(ms, nowMs),
+    obscurationLabel: "",
+    magnitudeLabel: magnitudeLabel,
+    durationLabel: "",
+    visibility: "",
+    note: event.note || "",
+    moon: moonAppearance(event.jd, accent)
+  }
+}
+
 // fromMs picks the window to search, so the list follows the viewed date.
 // nowMs is the real current time and is the only reference for countdowns,
 // which stay the same no matter where the user has navigated.
+function eventCards(fromMs, nowMs, timeZone, latitude, longitude) {
+  var start = jdFromUnixMs(fromMs) - 0.2
+  var end = start + 420
+  var events = []
+  var i
+  var eclipses = eclipsesBetween(start, end)
+  for (i = 0; i < eclipses.length; i++) events.push(eclipseEvent(eclipses[i], nowMs, timeZone, latitude, longitude))
+  var seasons = seasonEventsBetween(start, end)
+  for (i = 0; i < seasons.length; i++) events.push(seasonEvent(seasons[i], nowMs, timeZone))
+  var distances = perigeeApogeeEventsBetween(start, end)
+  var nextPerigee = null
+  var nextApogee = null
+  for (i = 0; i < distances.length; i++) {
+    var de = distances[i]
+    if (unixMsFromJd(de.jd) < fromMs - 2 * 3600000) continue
+    if (de.kind === "perigee" && !nextPerigee) nextPerigee = de
+    if (de.kind === "apogee" && !nextApogee) nextApogee = de
+  }
+  if (nextPerigee) events.push(distanceEvent(nextPerigee, nowMs, timeZone))
+  if (nextApogee) events.push(distanceEvent(nextApogee, nowMs, timeZone))
+  var moons = calendarMoonEventsBetween(start, end, timeZone)
+  for (i = 0; i < moons.length; i++) events.push(simpleEvent(moons[i], nowMs, timeZone))
+  var syzygy = syzygyDistanceEventsBetween(start, end)
+  for (i = 0; i < syzygy.length; i++) events.push(simpleEvent(syzygy[i], nowMs, timeZone))
+
+  events = events.filter(function (e) { return e.utcMs >= fromMs - 2 * 3600000; })
+  // Deduplicate events that land on the same instant/type.
+  var deduped = []
+  for (i = 0; i < events.length; i++) {
+    var e = events[i]
+    var dup = false
+    for (var j = 0; j < deduped.length; j++) {
+      if (deduped[j].kind === e.kind && Math.abs(deduped[j].utcMs - e.utcMs) < 3600000) { dup = true; break }
+    }
+    if (!dup) deduped.push(e)
+  }
+  deduped.sort(function (a, b) { return a.utcMs - b.utcMs })
+  return deduped.slice(0, 10)
+}
+
 function eclipseCards(fromMs, nowMs, timeZone, latitude, longitude) {
+  // Compatibility alias for older callers/tests.
   var start = jdFromUnixMs(fromMs) - 0.2
   var events = eclipsesBetween(start, start + 420)
   var nextLunar = null
@@ -1385,31 +1825,16 @@ function eclipseCards(fromMs, nowMs, timeZone, latitude, longitude) {
     if (events[i].kind === "solar" && !nextSolar) nextSolar = events[i]
   }
   var cards = []
-  if (nextLunar) cards.push(eclipseCard(nextLunar, nowMs, timeZone, latitude, longitude))
-  if (nextSolar) cards.push(eclipseCard(nextSolar, nowMs, timeZone, latitude, longitude))
+  if (nextLunar) cards.push(eclipseEvent(nextLunar, nowMs, timeZone, latitude, longitude))
+  if (nextSolar) cards.push(eclipseEvent(nextSolar, nowMs, timeZone, latitude, longitude))
   cards.sort(function (a, b) { return a.utcMs - b.utcMs })
-  return cards
-}
-
-function eclipseCard(event, nowMs, timeZone, latitude, longitude) {
-  var ms = unixMsFromJd(event.jd)
-  var shadow = event.type.indexOf("Penumbral") === 0 ? "of the Moon in the penumbra" : (event.kind === "lunar" ? "of the Moon in Earth's umbra" : "of the Sun's disk")
-  var duration = formatDuration(event.durationHours)
-  return {
-    kind: event.kind,
-    type: event.type,
-    utcMs: ms,
-    whenLabel: formatInstant(ms, timeZone),
-    countdown: countdownHours(ms, nowMs),
-    obscuration: Math.round(event.obscuration * 100),
-    obscurationLabel: Math.round(event.obscuration * 100) + "% " + shadow,
-    magnitudeLabel: "Magnitude " + (Math.round(event.magnitude * 100) / 100).toFixed(2),
-    durationLabel: duration ? ("Duration " + duration) : "",
-    visibility: localEclipseView(event, latitude, longitude, timeZone),
-    note: event.kind === "lunar" && event.type.indexOf("Penumbral") === 0
-      ? "A penumbral eclipse only dims the Moon a little."
-      : "Greatest eclipse is the global peak. Local timing can differ."
-  }
+  return cards.map(function (e) {
+    var o = {}
+    var k
+    for (k in e) o[k] = e[k]
+    o.kind = e.kind === "eclipse-lunar" ? "lunar" : "solar"
+    return o
+  })
 }
 
 function daysUntilSabbath(today, timeZone, ruleId, basisId) {
@@ -1441,11 +1866,12 @@ function buildView(opts) {
   var until = daysUntilSabbath(today, timeZone, rule.id, basis.id)
   var selectedParts = parseIso(selected)
   var fromMs = selected === today ? nowMs : utcMsFromLocal(selectedParts.year, selectedParts.month, selectedParts.day, 12, 0, timeZone)
-  // Start at local midnight so an eclipse earlier on the viewed day is still
+  // Start at local midnight so an event earlier on the viewed day is still
   // listed. Countdowns stay pinned to the real nowMs passed below.
-  var eclipseFromMs = selected === today
+  var eventFromMs = selected === today
     ? nowMs
     : utcMsFromLocal(selectedParts.year, selectedParts.month, selectedParts.day, 0, 0, timeZone)
+  var events = eventCards(eventFromMs, nowMs, timeZone, lat, lon)
   return {
     gold: GOLD,
     todayIso: today,
@@ -1465,7 +1891,8 @@ function buildView(opts) {
     sabbaths: sabbathsFrom(selected, timeZone, rule.id, basis.id, 8, today),
     calendar: calendarMonth(selected, today, selected, timeZone, rule.id, basis.id, weekStart),
     cycle: cycleFor(selectedSnap, timeZone),
-    eclipses: eclipseCards(eclipseFromMs, nowMs, timeZone, lat, lon)
+    events: events,
+    eclipses: eclipseCards(eventFromMs, nowMs, timeZone, lat, lon)
   }
 }
 
@@ -1518,7 +1945,7 @@ function remember(patch) {
     if (patch[keys[i]] !== undefined) session[keys[i]] = patch[keys[i]]
   }
   if (patch.savedLocations !== undefined) session.savedLocations = copyLocations(patch.savedLocations)
-  if (patch.lastView !== undefined && knownView(patch.lastView)) session.lastView = patch.lastView
+  if (patch.lastView !== undefined && knownView(patch.lastView)) session.lastView = normalizeView(patch.lastView)
 }
 
 function sessionState() {
@@ -1533,7 +1960,7 @@ function sessionState() {
     longitude: session.longitude,
     timeZone: session.timeZone || "",
     savedLocations: copyLocations(session.savedLocations),
-    lastView: knownView(session.lastView) ? session.lastView : "tonight",
+    lastView: knownView(session.lastView) ? normalizeView(session.lastView) : "tonight",
     preferShellSeed: session.preferShellSeed !== false
   }
 }

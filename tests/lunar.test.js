@@ -616,7 +616,8 @@ check(
   december.snap.monthStart + " " + december.cycle.phaseMarkers.map((mark) => mark.dateLabel).join(", ")
 )
 check("sabbaths is a panel tab", context.knownView("sabbaths"))
-check("eclipses is a panel tab", context.knownView("eclipses"))
+check("events is a panel tab", context.knownView("events"))
+check("eclipses alias is a panel tab", context.knownView("eclipses"))
 check("settings is not a panel tab", context.knownView("settings") === false)
 check("empty view is not a panel tab", context.knownView("") === false)
 context.remember({ lastView: "calendar", preferShellSeed: true })
@@ -626,9 +627,20 @@ check("session ignores an unknown tab", context.sessionState().lastView === "cal
 check("bad phase step is empty", context.neighboringPhase("nope", "UTC", 1).iso === "")
 check("zero phase direction is empty", context.neighboringPhase("2026-08-12", "UTC", 0).iso === "")
 
+check("events exist", Array.isArray(view.events) && view.events.length > 0, String(view.events && view.events.length))
+check("events chronological", view.events.every((e, i) => i === 0 || e.utcMs >= view.events[i - 1].utcMs))
+check("events have moon", view.events.every((e) => e.moon && typeof e.moon.phaseAngleDeg === "number"))
+check("events include eclipse", view.events.some((e) => e.kind === "eclipse-lunar" || e.kind === "eclipse-solar"))
+check("events include season", view.events.some((e) => e.kind === "season"))
+check("events include distance", view.events.some((e) => e.kind === "perigee" || e.kind === "apogee"))
+const blueMoons = view.events.filter((e) => e.kind === "blue-moon")
+check("blue moon labeled", blueMoons.every((e) => e.title === "Blue Moon" && e.moon.accent === "blue"))
+const bloodMoons = view.events.filter((e) => e.title === "Blood Moon")
+check("blood moon is total lunar", bloodMoons.every((e) => e.kind === "eclipse-lunar" && e.subtitle === "Total lunar eclipse" && e.moon.accent === "red"))
+
 console.log("phase " + view.now.phaseName + " " + view.now.illuminationPercent + "% day " + view.now.lunarDay
   + " status " + view.now.status.title)
-console.log("eclipses " + view.eclipses.map((e) => e.type + " " + e.whenLabel + " " + e.countdown).join(" || "))
+console.log("events " + view.events.map((e) => e.title + " " + e.whenLabel + " " + e.countdown).join(" || "))
 
 if (failed) {
   console.error(failed + " failed")
