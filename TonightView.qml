@@ -169,35 +169,66 @@ Column {
 
   Repeater {
     model: root.phases
-    delegate: Row {
-      id: phaseRow
+    delegate: Rectangle {
+      id: phaseCard
       required property var modelData
       width: root.width
-      spacing: Style.spacing.md
-      MoonDisk {
-        width: Style.space(22)
-        height: width
-        phaseAngleDeg: phaseRow.modelData.angle
-        litColor: Color.popups.text
-        shadowColor: Color.popups.background
-        rimColor: Util.alpha(Color.popups.text, 0.8)
-      }
-      Column {
-        width: phaseRow.width - Style.space(30)
-        Text {
-          text: phaseRow.modelData.name
-          color: Color.popups.text
-          font.family: Style.font.family
-          font.pixelSize: Style.font.bodySmall
+      implicitHeight: Math.max(moonSlot.height, phaseBody.implicitHeight) + Style.space(14)
+      radius: Style.space(6)
+      color: Util.alpha(Color.popups.text, 0.04)
+      border.width: 1
+      border.color: Util.alpha(Color.popups.text, 0.14)
+
+      Row {
+        id: phaseRow
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: Style.space(10)
+        anchors.rightMargin: Style.space(10)
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: Style.space(10)
+
+        Item {
+          id: moonSlot
+          width: Style.space(32)
+          height: Style.space(32)
+          anchors.verticalCenter: parent.verticalCenter
+
+          MoonDisk {
+            anchors.centerIn: parent
+            size: Style.space(30)
+            phaseAngleDeg: phaseCard.modelData.angle
+            litColor: Color.popups.text
+            shadowColor: Color.popups.background
+            rimColor: Util.alpha(Color.popups.text, 0.85)
+          }
         }
-        Text {
-          width: parent.width
-          text: phaseRow.modelData.whenLabel + " · " + phaseRow.modelData.countdown
-          color: Color.popups.text
-          opacity: 0.68
-          elide: Text.ElideRight
-          font.family: Style.font.family
-          font.pixelSize: Style.font.caption
+
+        Column {
+          id: phaseBody
+          width: phaseRow.width - moonSlot.width - phaseRow.spacing
+          anchors.verticalCenter: parent.verticalCenter
+          spacing: Style.space(2)
+
+          Text {
+            width: parent.width
+            text: phaseCard.modelData.name
+            color: Color.popups.text
+            font.family: Style.font.family
+            font.pixelSize: Style.font.bodySmall
+            font.bold: true
+            elide: Text.ElideRight
+          }
+
+          Text {
+            width: parent.width
+            text: phaseCard.modelData.whenLabel + " · " + phaseCard.modelData.countdown
+            color: Color.popups.text
+            opacity: 0.68
+            elide: Text.ElideRight
+            font.family: Style.font.family
+            font.pixelSize: Style.font.caption
+          }
         }
       }
     }
