@@ -280,7 +280,7 @@ Column {
         readonly property string cardTitle: modelData.cardName
         readonly property string cardDate: modelData.dateLabel
         width: phaseGrid.cardWidth
-        implicitHeight: cardBody.implicitHeight + Style.space(16)
+        implicitHeight: Math.max(cardMoonSlot.height, textCol.implicitHeight) + Style.space(16)
         height: implicitHeight
         radius: Style.space(6)
         color: cardMouse.containsMouse
@@ -289,30 +289,56 @@ Column {
         border.width: 1
         border.color: Util.alpha(Color.popups.text, 0.18)
 
-        Column {
+        Row {
           id: cardBody
-          width: parent.width - Style.space(20)
-          anchors.centerIn: parent
-          spacing: Style.space(2)
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.leftMargin: Style.space(10)
+          anchors.rightMargin: Style.space(10)
+          anchors.verticalCenter: parent.verticalCenter
+          spacing: Style.space(8)
 
-          Text {
-            width: parent.width
-            text: card.cardTitle
-            color: Color.popups.text
-            font.family: Style.font.family
-            font.pixelSize: Style.font.body
-            font.bold: true
-            elide: Text.ElideRight
+          Item {
+            id: cardMoonSlot
+            width: Style.space(28)
+            height: Style.space(28)
+            anchors.verticalCenter: parent.verticalCenter
+
+            MoonDisk {
+              anchors.centerIn: parent
+              size: Style.space(26)
+              phaseAngleDeg: card.modelData.angle
+              litColor: Color.popups.text
+              shadowColor: Color.popups.background
+              rimColor: Util.alpha(Color.popups.text, 0.85)
+            }
           }
 
-          Text {
-            width: parent.width
-            text: card.cardDate
-            color: Color.popups.text
-            opacity: 0.72
-            font.family: Style.font.family
-            font.pixelSize: Style.font.bodySmall
-            elide: Text.ElideRight
+          Column {
+            id: textCol
+            width: cardBody.width - cardMoonSlot.width - cardBody.spacing
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Style.space(2)
+
+            Text {
+              width: parent.width
+              text: card.cardTitle
+              color: Color.popups.text
+              font.family: Style.font.family
+              font.pixelSize: Style.font.body
+              font.bold: true
+              elide: Text.ElideRight
+            }
+
+            Text {
+              width: parent.width
+              text: card.cardDate
+              color: Color.popups.text
+              opacity: 0.72
+              font.family: Style.font.family
+              font.pixelSize: Style.font.bodySmall
+              elide: Text.ElideRight
+            }
           }
         }
 
