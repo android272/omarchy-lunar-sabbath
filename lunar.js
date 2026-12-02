@@ -1503,8 +1503,9 @@ function moonAppearance(jd, accent) {
   var angle = unsignedElongation(jd)
   var r = bodies(jd).moonR
   var mean = 60.2666
-  // Subtle apparent-size cue; keep it within a fixed card slot.
-  var scale = clamp(mean / r, 0.92, 1.08)
+  // Exaggerate apparent-size differences so super/moon cards read clearly.
+  var raw = mean / r
+  var scale = clamp(1 + (raw - 1) * 2.2, 0.82, 1.18)
   return {
     phaseAngleDeg: angle,
     accent: accent || "",

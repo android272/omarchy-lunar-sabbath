@@ -43,8 +43,8 @@ Column {
 
         Item {
           id: moonSlot
-          width: Style.space(56)
-          height: Style.space(56)
+          width: Style.space(62)
+          height: Style.space(62)
           anchors.verticalCenter: parent.verticalCenter
 
           MoonDisk {
