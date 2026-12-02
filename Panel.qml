@@ -186,7 +186,8 @@ Ui.Panel {
     // column, so every tab keeps it in view. Count that row in the fitted
     // height or a short tab clips the buttons.
     contentHeight: fittedContentHeight(
-      page.implicitHeight + (dayNav.visible ? dayNav.implicitHeight + Style.spacing.md : 0),
+      headerArea.implicitHeight + Style.spacing.md
+        + page.implicitHeight + (dayNav.visible ? dayNav.implicitHeight + Style.spacing.md : 0),
       Style.space(700))
     focusTarget: keyCatcher
 
@@ -275,13 +276,92 @@ Ui.Panel {
           syncDepth--
         }
 
+        Column {
+          id: headerArea
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.rightMargin: scrollHost.gutter
+          anchors.top: parent.top
+          spacing: Style.spacing.md
+
+          Row {
+            id: titleRow
+            width: parent.width
+            spacing: Style.spacing.sm
+            readonly property real hotkeysSlot: hotkeysButton.visible ? hotkeysButton.width : 0
+            readonly property real settingsSlot: settingsButton.width
+            readonly property int headerGaps: (hotkeysButton.visible ? 1 : 0) + 1
+
+            Text {
+              width: Math.max(0, titleRow.width - titleRow.hotkeysSlot - titleRow.settingsSlot - titleRow.spacing * titleRow.headerGaps)
+              text: "Lunar Sabbath"
+              color: Color.popups.text
+              font.family: Style.font.family
+              font.pixelSize: Style.font.title
+              font.bold: true
+              elide: Text.ElideRight
+            }
+            TextButton {
+              id: hotkeysButton
+              visible: !root.showingOverlay
+              icon: "󰌌"
+              accessibleName: "Hotkeys"
+              onClicked: root.openHotkeys()
+            }
+            TextButton {
+              id: settingsButton
+              icon: root.showingOverlay ? "󰅖" : "󰒓"
+              accessibleName: root.showingHotkeys ? "Close hotkeys" : (root.showingSettings ? "Close settings" : "Settings")
+              onClicked: {
+                if (root.showingHotkeys) root.openHotkeys()
+                else root.openSettings()
+              }
+            }
+          }
+
+          Text {
+            width: parent.width
+            text: root.viewingLabel()
+            color: Color.popups.text
+            elide: Text.ElideRight
+            font.family: Style.font.family
+            font.pixelSize: Style.font.body
+          }
+
+          Row {
+            width: parent.width
+            spacing: Style.space(4)
+            Repeater {
+              // Nerd-font glyphs sit left of the label: full moon, calendar,
+              // waxing crescent + full moon + waning crescent, fire, solar eclipse.
+              model: [
+                { id: "tonight", label: "Tonight", icon: String.fromCodePoint(0xF0F62) },
+                { id: "calendar", label: "Calendar", icon: String.fromCodePoint(0xF00ED) },
+                { id: "cycle", label: "Cycle", icon: String.fromCodePoint(0xF0F67, 0xF0F62, 0xF0F65) },
+                { id: "sabbaths", label: "Sabbaths", icon: String.fromCodePoint(0xF0238) },
+                { id: "events", label: "Events", icon: String.fromCodePoint(0xE368) }
+              ]
+              delegate: TextButton {
+                required property var modelData
+                width: (parent.width - Style.space(4) * 4) / 5
+                label: modelData.label
+                icon: modelData.icon
+                selected: root.activeView === modelData.id
+                onClicked: root.showView(modelData.id)
+              }
+            }
+          }
+        }
+
         Flickable {
           id: mainFlick
           anchors.left: parent.left
-          anchors.top: parent.top
+          anchors.right: parent.right
+          anchors.rightMargin: scrollHost.gutter
+          anchors.top: headerArea.bottom
+          anchors.topMargin: Style.spacing.md
           anchors.bottom: parent.bottom
           anchors.bottomMargin: dayNav.visible ? dayNav.implicitHeight + Style.spacing.md : 0
-          width: parent.width - scrollHost.gutter
           clip: true
           contentWidth: width
           contentHeight: page.implicitHeight
@@ -300,76 +380,6 @@ Ui.Panel {
             id: page
             width: mainFlick.width
             spacing: Style.spacing.md
-
-            Row {
-              id: titleRow
-              width: parent.width
-              spacing: Style.spacing.sm
-              readonly property real hotkeysSlot: hotkeysButton.visible ? hotkeysButton.width : 0
-              readonly property real settingsSlot: settingsButton.width
-              readonly property int headerGaps: (hotkeysButton.visible ? 1 : 0) + 1
-
-              Text {
-                width: Math.max(0, titleRow.width - titleRow.hotkeysSlot - titleRow.settingsSlot - titleRow.spacing * titleRow.headerGaps)
-                text: "Lunar Sabbath"
-                color: Color.popups.text
-                font.family: Style.font.family
-                font.pixelSize: Style.font.title
-                font.bold: true
-                elide: Text.ElideRight
-              }
-              TextButton {
-                id: hotkeysButton
-                visible: !root.showingOverlay
-                icon: "󰌌"
-                accessibleName: "Hotkeys"
-                onClicked: root.openHotkeys()
-              }
-              TextButton {
-                id: settingsButton
-                icon: root.showingOverlay ? "󰅖" : "󰒓"
-                accessibleName: root.showingHotkeys ? "Close hotkeys" : (root.showingSettings ? "Close settings" : "Settings")
-                onClicked: {
-                  if (root.showingHotkeys) root.openHotkeys()
-                  else root.openSettings()
-                }
-              }
-            }
-
-            Text {
-              width: parent.width
-              visible: !root.showingOverlay
-              text: root.viewingLabel()
-              color: Color.popups.text
-              elide: Text.ElideRight
-              font.family: Style.font.family
-              font.pixelSize: Style.font.body
-            }
-
-            Row {
-              width: parent.width
-              visible: !root.showingOverlay
-              spacing: Style.space(4)
-              Repeater {
-                // Nerd-font glyphs sit left of the label: full moon, calendar,
-                // waxing crescent + full moon + waning crescent, fire, solar eclipse.
-                model: [
-                  { id: "tonight", label: "Tonight", icon: String.fromCodePoint(0xF0F62) },
-                  { id: "calendar", label: "Calendar", icon: String.fromCodePoint(0xF00ED) },
-                  { id: "cycle", label: "Cycle", icon: String.fromCodePoint(0xF0F67, 0xF0F62, 0xF0F65) },
-                  { id: "sabbaths", label: "Sabbaths", icon: String.fromCodePoint(0xF0238) },
-                  { id: "events", label: "Events", icon: String.fromCodePoint(0xE368) }
-                ]
-                delegate: TextButton {
-                  required property var modelData
-                  width: (parent.width - Style.space(4) * 4) / 5
-                  label: modelData.label
-                  icon: modelData.icon
-                  selected: root.activeView === modelData.id
-                  onClicked: root.showView(modelData.id)
-                }
-              }
-            }
 
             TonightView {
               visible: !root.showingOverlay && root.activeView === "tonight"
