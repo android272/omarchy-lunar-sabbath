@@ -1333,13 +1333,16 @@ function sabbathsFrom(fromIso, timeZone, ruleId, basisId, count, todayRef) {
     var lunarDay = lunarDayOf(iso, month)
     var status = dayStatus(ruleId, lunarDay, month.length, weekdayOf(iso, timeZone))
     if (status.isSabbath) {
+      var sParts = parseIso(iso)
+      var sJd = jdFromUnixMs(utcMsFromLocal(sParts.year, sParts.month, sParts.day, 12, 0, timeZone))
       list.push({
         iso: iso,
         dateLabel: formatIso(iso, timeZone),
         weekdayName: WEEKDAYS[weekdayOf(iso, timeZone)],
         lunarDay: ruleId === "week-saturday" ? lunarDay : lunarDay,
         countdown: countdownDays(iso, reference),
-        isToday: iso === reference
+        isToday: iso === reference,
+        phaseAngleDeg: unsignedElongation(sJd)
       })
     }
     iso = addDays(iso, 1)
