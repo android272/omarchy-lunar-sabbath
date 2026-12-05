@@ -637,6 +637,11 @@ const blueMoons = view.events.filter((e) => e.kind === "blue-moon")
 check("blue moon labeled", blueMoons.every((e) => e.title === "Blue Moon" && e.moon.accent === "blue"))
 const bloodMoons = view.events.filter((e) => e.title === "Blood Moon")
 check("blood moon is total lunar", bloodMoons.every((e) => e.kind === "eclipse-lunar" && e.subtitle === "Total lunar eclipse" && e.moon.accent === "red"))
+const bloodMoonCell = viewOn("2026-03-03").calendar.cells.filter((c) => c.iso === "2026-03-03")[0]
+check("calendar marks a blood moon", !!bloodMoonCell && bloodMoonCell.moonAccent === "red", JSON.stringify(bloodMoonCell))
+const blueMoonCell = viewOn("2026-05-31").calendar.cells.filter((c) => c.iso === "2026-05-31")[0]
+check("calendar marks a blue moon", !!blueMoonCell && blueMoonCell.moonAccent === "blue", JSON.stringify(blueMoonCell))
+check("ordinary day has no moon accent", context.moonAccentForIso("2026-03-04", "UTC") === "")
 
 console.log("phase " + view.now.phaseName + " " + view.now.illuminationPercent + "% day " + view.now.lunarDay
   + " status " + view.now.status.title)

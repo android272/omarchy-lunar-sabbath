@@ -1224,6 +1224,7 @@ function daySnapshot(iso, timeZone, ruleId, basisId, latitude, longitude, cache,
     weekdayIndex: weekday,
     phaseName: phaseName(angle),
     phaseAngleDeg: angle,
+    moonAccent: moonAccentForIso(iso, timeZone),
     illumination: illuminationOf(jd),
     illuminationPercent: Math.round(illuminationOf(jd) * 1000) / 10,
     ageDays: Math.round(age * 10) / 10,
@@ -1299,13 +1300,15 @@ function upcomingPhases(fromMs, timeZone) {
   for (i = 0; i < targets.length; i++) {
     var when = nextPhaseJd(jd, targets[i].angle)
     var ms = unixMsFromJd(when)
+    var iso = localIso(ms, timeZone)
     events.push({
       name: targets[i].name,
       angle: targets[i].angle,
       utcMs: ms,
-      iso: localIso(ms, timeZone),
+      iso: iso,
       whenLabel: formatInstant(ms, timeZone),
-      countdown: countdownHours(ms, fromMs)
+      countdown: countdownHours(ms, fromMs),
+      moonAccent: moonAccentForIso(iso, timeZone)
     })
   }
   events.sort(function (a, b) { return a.utcMs - b.utcMs })
@@ -1342,7 +1345,8 @@ function sabbathsFrom(fromIso, timeZone, ruleId, basisId, count, todayRef) {
         lunarDay: ruleId === "week-saturday" ? lunarDay : lunarDay,
         countdown: countdownDays(iso, reference),
         isToday: iso === reference,
-        phaseAngleDeg: unsignedElongation(sJd)
+        phaseAngleDeg: unsignedElongation(sJd),
+        moonAccent: moonAccentForIso(iso, timeZone)
       })
     }
     iso = addDays(iso, 1)
@@ -1399,7 +1403,8 @@ function calendarMonth(iso, today, selected, timeZone, ruleId, basisId, weekStar
       isSabbath: snap.isSabbath,
       lunarDay: snap.lunarDay,
       phaseAngleDeg: snap.phaseAngleDeg,
-      phaseName: snap.phaseName
+      phaseName: snap.phaseName,
+      moonAccent: snap.moonAccent
     })
   }
   return {
@@ -1457,7 +1462,8 @@ function cycleFor(snap, timeZone) {
       showDate: point.showDate,
       fraction: fraction,
       iso: iso,
-      dateLabel: shortMonthDay(iso)
+      dateLabel: shortMonthDay(iso),
+      moonAccent: moonAccentForIso(iso, timeZone)
     })
   }
   var progress = (snap.lunarDay - 0.5) / snap.monthLength
@@ -1500,6 +1506,49 @@ function localEclipseView(event, latitude, longitude, timeZone) {
 
 function formatKm(km) {
   return Math.round(km).toLocaleString("en-US") + " km"
+}
+
+var accentMonthCache = {}
+
+// Calendar, cycle, and Sabbath lists ask for an accent on every visible day.
+// Eclipse searches are comparatively expensive, so derive the whole month
+// once and let each date lookup hit the map.
+function accentMonthMap(year, month, timeZone) {
+  var key = timeZone + "|" + year + "-" + month
+  if (accentMonthCache[key]) return accentMonthCache[key]
+
+  var map = {}
+  var monthStartJd = jdFromUnixMs(utcMsFromLocal(year, month, 1, 0, 0, timeZone))
+  var nextMonth = month === 12 ? { year: year + 1, month: 1 } : { year: year, month: month + 1 }
+  var nextMonthJd = jdFromUnixMs(utcMsFromLocal(nextMonth.year, nextMonth.month, 1, 0, 0, timeZone))
+  var i
+
+  var eclipses = eclipsesBetween(monthStartJd - 0.5, nextMonthJd + 0.5)
+  for (i = 0; i < eclipses.length; i++) {
+    var e = eclipses[i]
+    if (e.kind !== "lunar" || e.type.indexOf("Total") !== 0) continue
+    map[localIso(unixMsFromJd(e.jd), timeZone)] = "red"
+  }
+
+  var jd = monthStartJd - 2
+  var fulls = []
+  var guard = 0
+  while (jd < nextMonthJd + 2 && guard < 6) {
+    var full = nextPhaseJd(jd, 180)
+    if (full >= monthStartJd && full < nextMonthJd) fulls.push(full)
+    jd = full + 1
+    guard += 1
+  }
+  if (fulls.length >= 2) map[localIso(unixMsFromJd(fulls[1]), timeZone)] = "blue"
+
+  accentMonthCache[key] = map
+  return map
+}
+
+function moonAccentForIso(iso, timeZone) {
+  var parts = parseIso(iso)
+  if (!parts) return ""
+  return accentMonthMap(parts.year, parts.month, timeZone)[iso] || ""
 }
 
 function moonAppearance(jd, accent) {

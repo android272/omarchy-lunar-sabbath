@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as Controls
 import qs.Commons
+import qs.Commons as Commons
 
 Item {
   id: root
@@ -133,7 +134,7 @@ Item {
         required property var modelData
         width: (parent.width - Style.space(4) * 6) / 7
         text: modelData
-        color: Color.popups.text
+        color: Commons.Color.popups.text
         opacity: 0.55
         horizontalAlignment: Text.AlignHCenter
         font.family: Style.font.family
@@ -168,9 +169,9 @@ Item {
         opacity: modelData.inMonth || today || selected ? 1 : 0.38
         color: sabbath
           ? Util.alpha(gold, selected ? 0.52 : (hovered ? 0.34 : 0.2))
-          : Util.alpha(Color.popups.text, selected ? 0.12 : (hovered ? 0.08 : 0.04))
+          : Util.alpha(Commons.Color.popups.text, selected ? 0.12 : (hovered ? 0.08 : 0.04))
         border.width: (sabbath && (today || selected)) ? 2 : ((sabbath || today || selected) ? 1 : 0)
-        border.color: today ? Color.popups.text : (sabbath ? gold : Util.alpha(Color.popups.text, 0.45))
+        border.color: today ? Commons.Color.popups.text : (sabbath ? gold : Util.alpha(Commons.Color.popups.text, 0.45))
 
         MoonDisk {
           anchors.horizontalCenter: parent.horizontalCenter
@@ -178,10 +179,11 @@ Item {
           anchors.topMargin: Style.space(4)
           size: Style.space(18)
           phaseAngleDeg: cell.modelData.phaseAngleDeg
+          accent: cell.modelData.moonAccent || ""
           sabbath: cell.sabbath
-          litColor: Color.popups.text
-          shadowColor: Color.popups.background
-          rimColor: Util.alpha(Color.popups.text, 0.8)
+          litColor: Commons.Color.popups.text
+          shadowColor: Commons.Color.popups.background
+          rimColor: Util.alpha(Commons.Color.popups.text, 0.8)
         }
         Text {
           anchors.bottom: parent.bottom
@@ -190,7 +192,7 @@ Item {
           text: cell.modelData.day
           // Today keeps the theme-colored numeral, even on a Sabbath, so the
           // gold day number does not hide the today mark.
-          color: cell.sabbath && !cell.today ? cell.gold : Color.popups.text
+          color: cell.sabbath && !cell.today ? cell.gold : Commons.Color.popups.text
           font.family: Style.font.family
           font.pixelSize: Style.font.caption
           font.bold: cell.today
@@ -219,7 +221,7 @@ Item {
   Text {
     width: parent.width
     text: "Gold marks a Sabbath under the active rule. Click a day to open it on Tonight."
-    color: Color.popups.text
+    color: Commons.Color.popups.text
     opacity: 0.55
     wrapMode: Text.WordWrap
     font.family: Style.font.family
@@ -240,10 +242,10 @@ Item {
 
     Rectangle {
       anchors.fill: parent
-      color: Color.popups.background
+      color: Commons.Color.popups.background
       radius: Style.space(6)
       border.width: 1
-      border.color: Util.alpha(Color.popups.text, 0.2)
+      border.color: Util.alpha(Commons.Color.popups.text, 0.2)
     }
 
     MouseArea {
@@ -332,7 +334,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
             text: root.chosenYear > 0 ? String(root.chosenYear) : ""
-            color: Color.popups.text
+            color: Commons.Color.popups.text
             font.family: Style.font.family
             font.pixelSize: Style.font.body
             font.bold: true

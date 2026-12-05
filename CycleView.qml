@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 Column {
   id: root
@@ -157,7 +158,7 @@ Column {
     text: root.cycle
       ? ("Lunar day " + root.cycle.lunarDay + " of " + root.cycle.monthLength)
       : ""
-    color: Color.popups.text
+    color: Commons.Color.popups.text
     font.family: Style.font.family
     font.pixelSize: Style.font.heading
     font.bold: true
@@ -170,7 +171,7 @@ Column {
         ? "The next lunar month begins on the following local date."
         : (root.cycle.daysRemaining + (root.cycle.daysRemaining === 1 ? " day remains" : " days remain") + " in this lunar month."))
       : ""
-    color: Color.popups.text
+    color: Commons.Color.popups.text
     opacity: 0.75
     wrapMode: Text.WordWrap
     font.family: Style.font.family
@@ -203,9 +204,10 @@ Column {
           MoonDisk {
             anchors.fill: parent
             phaseAngleDeg: moonSlot.phaseAngleDeg
-            litColor: Color.popups.text
-            shadowColor: Color.popups.background
-            rimColor: Util.alpha(Color.popups.text, 0.8)
+            accent: moonSlot.modelData.moonAccent || ""
+            litColor: Commons.Color.popups.text
+            shadowColor: Commons.Color.popups.background
+            rimColor: Util.alpha(Commons.Color.popups.text, 0.8)
             Accessible.name: moonSlot.phaseName
           }
         }
@@ -229,14 +231,14 @@ Column {
         Rectangle {
           anchors.fill: parent
           radius: height / 2
-          color: Util.alpha(Color.popups.text, 0.12)
+          color: Util.alpha(Commons.Color.popups.text, 0.12)
         }
 
         Rectangle {
           width: parent.width * (root.cycle ? root.cycle.progress : 0)
           height: parent.height
           radius: height / 2
-          color: Color.popups.text
+          color: Commons.Color.popups.text
         }
       }
     }
@@ -255,7 +257,7 @@ Column {
         required property var modelData
         text: modelData.dateLabel
         x: root.dateX(modelData.fraction, implicitWidth)
-        color: Color.popups.text
+        color: Commons.Color.popups.text
         font.family: Style.font.family
         font.pixelSize: Style.font.caption
         Accessible.name: modelData.name + " " + modelData.dateLabel
@@ -284,10 +286,10 @@ Column {
         height: implicitHeight
         radius: Style.space(6)
         color: cardMouse.containsMouse
-          ? Util.alpha(Color.popups.text, 0.1)
-          : Util.alpha(Color.popups.text, 0.05)
+          ? Util.alpha(Commons.Color.popups.text, 0.1)
+          : Util.alpha(Commons.Color.popups.text, 0.05)
         border.width: 1
-        border.color: Util.alpha(Color.popups.text, 0.18)
+        border.color: Util.alpha(Commons.Color.popups.text, 0.18)
 
         Row {
           id: cardBody
@@ -308,9 +310,10 @@ Column {
               anchors.centerIn: parent
               size: Style.space(26)
               phaseAngleDeg: card.modelData.angle
-              litColor: Color.popups.text
-              shadowColor: Color.popups.background
-              rimColor: Util.alpha(Color.popups.text, 0.85)
+              accent: card.modelData.moonAccent || ""
+              litColor: Commons.Color.popups.text
+              shadowColor: Commons.Color.popups.background
+              rimColor: Util.alpha(Commons.Color.popups.text, 0.85)
             }
           }
 
@@ -323,7 +326,7 @@ Column {
             Text {
               width: parent.width
               text: card.cardTitle
-              color: Color.popups.text
+              color: Commons.Color.popups.text
               font.family: Style.font.family
               font.pixelSize: Style.font.body
               font.bold: true
@@ -333,7 +336,7 @@ Column {
             Text {
               width: parent.width
               text: card.cardDate
-              color: Color.popups.text
+              color: Commons.Color.popups.text
               opacity: 0.72
               font.family: Style.font.family
               font.pixelSize: Style.font.bodySmall
@@ -360,7 +363,7 @@ Column {
   Text {
     width: parent.width
     text: "Choose a phase to open that date on Tonight."
-    color: Color.popups.text
+    color: Commons.Color.popups.text
     opacity: 0.7
     wrapMode: Text.WordWrap
     font.family: Style.font.family

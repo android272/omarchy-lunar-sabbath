@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 Column {
   id: root
@@ -32,16 +33,17 @@ Column {
     anchors.horizontalCenter: parent.horizontalCenter
     size: Style.space(132)
     phaseAngleDeg: root.day ? root.day.phaseAngleDeg : 0
+    accent: root.day ? (root.day.moonAccent || "") : ""
     sabbath: root.day ? root.day.isSabbath : false
-    litColor: Color.popups.text
-    shadowColor: Color.popups.background
-    rimColor: Util.alpha(Color.popups.text, 0.85)
+    litColor: Commons.Color.popups.text
+    shadowColor: Commons.Color.popups.background
+    rimColor: Util.alpha(Commons.Color.popups.text, 0.85)
   }
 
   Text {
     width: parent.width
     text: root.day ? root.day.phaseName : "Moon"
-    color: Color.popups.text
+    color: Commons.Color.popups.text
     font.family: Style.font.family
     font.pixelSize: Style.font.heading
     font.bold: true
@@ -55,7 +57,7 @@ Column {
         + root.day.lunarDay + " of " + root.day.monthLength
         + " · age " + root.day.ageDays + " days")
       : ""
-    color: Color.popups.text
+    color: Commons.Color.popups.text
     opacity: 0.78
     wrapMode: Text.WordWrap
     horizontalAlignment: Text.AlignHCenter
@@ -67,7 +69,7 @@ Column {
     width: parent.width
     visible: !root.viewingToday
     text: "Viewing " + (root.day ? root.day.dateLabel : "another date") + ", not today."
-    color: Color.popups.text
+    color: Commons.Color.popups.text
     opacity: 0.62
     horizontalAlignment: Text.AlignHCenter
     font.family: Style.font.family
@@ -79,9 +81,9 @@ Column {
     width: parent.width
     implicitHeight: Style.space(88)
     radius: Style.space(6)
-    color: Util.alpha(Color.popups.text, 0.05)
+    color: Util.alpha(Commons.Color.popups.text, 0.05)
     border.width: 1
-    border.color: Util.alpha(Color.popups.text, 0.16)
+    border.color: Util.alpha(Commons.Color.popups.text, 0.16)
 
     Row {
       anchors.fill: parent
@@ -102,7 +104,7 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             width: 1
             height: parent.height - Style.space(20)
-            color: Util.alpha(Color.popups.text, 0.16)
+            color: Util.alpha(Commons.Color.popups.text, 0.16)
           }
 
           Column {
@@ -118,13 +120,13 @@ Column {
                 anchors.horizontalCenter: parent.horizontalCenter
                 name: skyCell.modelData.icon
                 size: Style.space(18)
-                color: Color.popups.text
+                color: Commons.Color.popups.text
               }
             }
             Text {
               width: parent.width
               text: skyCell.modelData.label
-              color: Color.popups.text
+              color: Commons.Color.popups.text
               opacity: 0.6
               horizontalAlignment: Text.AlignHCenter
               font.family: Style.font.family
@@ -133,7 +135,7 @@ Column {
             Text {
               width: parent.width
               text: skyCell.modelData.value
-              color: Color.popups.text
+              color: Commons.Color.popups.text
               horizontalAlignment: Text.AlignHCenter
               elide: Text.ElideRight
               font.family: Style.font.family
@@ -150,7 +152,7 @@ Column {
     width: parent.width
     text: root.day ? root.day.riseSetNote : ""
     visible: root.day && root.day.riseSetNote !== ""
-    color: Color.popups.text
+    color: Commons.Color.popups.text
     opacity: 0.75
     wrapMode: Text.WordWrap
     horizontalAlignment: Text.AlignHCenter
@@ -161,7 +163,7 @@ Column {
   Text {
     width: parent.width
     text: "Upcoming phases"
-    color: Color.popups.text
+    color: Commons.Color.popups.text
     font.family: Style.font.family
     font.pixelSize: Style.font.bodySmall
     font.bold: true
@@ -175,9 +177,9 @@ Column {
       width: root.width
       implicitHeight: Math.max(moonSlot.height, phaseBody.implicitHeight) + Style.space(14)
       radius: Style.space(6)
-      color: Util.alpha(Color.popups.text, 0.04)
+      color: Util.alpha(Commons.Color.popups.text, 0.04)
       border.width: 1
-      border.color: Util.alpha(Color.popups.text, 0.14)
+      border.color: Util.alpha(Commons.Color.popups.text, 0.14)
 
       Row {
         id: phaseRow
@@ -198,9 +200,10 @@ Column {
             anchors.centerIn: parent
             size: Style.space(30)
             phaseAngleDeg: phaseCard.modelData.angle
-            litColor: Color.popups.text
-            shadowColor: Color.popups.background
-            rimColor: Util.alpha(Color.popups.text, 0.85)
+            accent: phaseCard.modelData.moonAccent || ""
+            litColor: Commons.Color.popups.text
+            shadowColor: Commons.Color.popups.background
+            rimColor: Util.alpha(Commons.Color.popups.text, 0.85)
           }
         }
 
@@ -213,7 +216,7 @@ Column {
           Text {
             width: parent.width
             text: phaseCard.modelData.name
-            color: Color.popups.text
+            color: Commons.Color.popups.text
             font.family: Style.font.family
             font.pixelSize: Style.font.bodySmall
             font.bold: true
@@ -223,7 +226,7 @@ Column {
           Text {
             width: parent.width
             text: phaseCard.modelData.whenLabel + " · " + phaseCard.modelData.countdown
-            color: Color.popups.text
+            color: Commons.Color.popups.text
             opacity: 0.68
             elide: Text.ElideRight
             font.family: Style.font.family
@@ -237,7 +240,7 @@ Column {
   Text {
     width: parent.width
     text: root.basisFooter
-    color: Color.popups.text
+    color: Commons.Color.popups.text
     opacity: 0.55
     wrapMode: Text.WordWrap
     horizontalAlignment: Text.AlignHCenter
