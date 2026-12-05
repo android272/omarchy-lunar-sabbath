@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui as Ui
 
 Column {
@@ -129,7 +130,7 @@ Column {
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
       text: "Keybindings"
-      color: Color.menu.text
+      color: Commons.Color.menu.text
       opacity: 0.58
       font.family: Style.font.menuFamily
       font.pixelSize: Style.font.heading
@@ -158,13 +159,13 @@ Column {
         required property int index
         required property var modelData
         readonly property bool highlighted: root.selectedIndex === index
-        readonly property color lineColor: highlighted ? Color.menu.selectedText : Color.menu.text
+        readonly property color lineColor: highlighted ? Commons.Color.menu.selectedText : Commons.Color.menu.text
 
         width: root.width
         // Omarchy menu base row: at least 50px, heading type, menu font.
         height: root.rowHeight
         radius: Style.cornerRadius
-        color: highlighted ? Color.menu.selectedBackground : "transparent"
+        color: highlighted ? Commons.Color.menu.selectedBackground : "transparent"
 
         Row {
           id: line

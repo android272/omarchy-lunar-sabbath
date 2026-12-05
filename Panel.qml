@@ -1,13 +1,14 @@
 import QtQuick
 import QtQuick.Controls as Controls
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui as Ui
 
 Ui.Panel {
   id: root
 
-  moduleName: "lunar.sabbath"
-  ipcTarget: "lunar.sabbath"
+  moduleName: "io.github.android272.lunar-sabbath"
+  ipcTarget: "io.github.android272.lunar-sabbath"
   manageIpc: false
 
   property var anchorItem: null
@@ -295,7 +296,7 @@ Ui.Panel {
             Text {
               width: Math.max(0, titleRow.width - titleRow.hotkeysSlot - titleRow.settingsSlot - titleRow.spacing * titleRow.headerGaps)
               text: "Lunar Sabbath"
-              color: Color.popups.text
+              color: Commons.Color.popups.text
               font.family: Style.font.family
               font.pixelSize: Style.font.title
               font.bold: true
@@ -322,7 +323,7 @@ Ui.Panel {
           Text {
             width: parent.width
             text: root.viewingLabel()
-            color: Color.popups.text
+            color: Commons.Color.popups.text
             elide: Text.ElideRight
             font.family: Style.font.family
             font.pixelSize: Style.font.body

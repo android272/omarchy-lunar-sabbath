@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui as Ui
 import "cities.js" as Cities
 
@@ -40,7 +41,7 @@ Column {
   Text {
     width: parent.width
     text: "Sabbath rule"
-    color: Color.popups.text
+    color: Commons.Color.popups.text
     font.family: Style.font.family
     font.pixelSize: Style.font.body
     font.bold: true
@@ -65,7 +66,7 @@ Column {
   Text {
     width: parent.width
     text: root.explanation
-    color: Color.popups.text
+    color: Commons.Color.popups.text
     opacity: 0.8
     wrapMode: Text.WordWrap
     font.family: Style.font.family
@@ -76,7 +77,7 @@ Column {
     width: parent.width
     visible: root.ruleId === "week-saturday"
     text: "This comparison rule uses Saturday and ignores the new-moon basis."
-    color: Color.popups.text
+    color: Commons.Color.popups.text
     opacity: 0.65
     wrapMode: Text.WordWrap
     font.family: Style.font.family
@@ -86,7 +87,7 @@ Column {
   Text {
     width: parent.width
     text: "New moon basis"
-    color: Color.popups.text
+    color: Commons.Color.popups.text
     font.family: Style.font.family
     font.pixelSize: Style.font.body
     font.bold: true
@@ -110,7 +111,7 @@ Column {
   Text {
     width: parent.width
     text: "Lunar day 1 is a local calendar date. Days change at midnight, not at sunset, so the count works without a location."
-    color: Color.popups.text
+    color: Commons.Color.popups.text
     opacity: 0.6
     wrapMode: Text.WordWrap
     font.family: Style.font.family
@@ -120,7 +121,7 @@ Column {
   Text {
     width: parent.width
     text: "Location"
-    color: Color.popups.text
+    color: Commons.Color.popups.text
     font.family: Style.font.family
     font.pixelSize: Style.font.body
     font.bold: true
@@ -131,7 +132,7 @@ Column {
     text: root.locationConfigured
       ? ("Active: " + root.locationLabel)
       : "No active location. Phase and Sabbath use this computer's timezone."
-    color: Color.popups.text
+    color: Commons.Color.popups.text
     opacity: 0.75
     wrapMode: Text.WordWrap
     font.family: Style.font.family
@@ -142,8 +143,8 @@ Column {
     id: cityField
     width: parent.width
     placeholderText: "Search cities"
-    foreground: Color.popups.text
-    placeholderTextColor: Util.alpha(Color.popups.text, 0.45)
+    foreground: Commons.Color.popups.text
+    placeholderTextColor: Util.alpha(Commons.Color.popups.text, 0.45)
   }
 
   Repeater {
@@ -160,8 +161,8 @@ Column {
     id: labelField
     width: parent.width
     placeholderText: "Place name"
-    foreground: Color.popups.text
-    placeholderTextColor: Util.alpha(Color.popups.text, 0.45)
+    foreground: Commons.Color.popups.text
+    placeholderTextColor: Util.alpha(Commons.Color.popups.text, 0.45)
   }
 
   Row {
@@ -171,15 +172,15 @@ Column {
       id: latField
       width: (parent.width - parent.spacing) / 2
       adornPrefix: "lat: "
-      foreground: Color.popups.text
-      placeholderTextColor: Util.alpha(Color.popups.text, 0.45)
+      foreground: Commons.Color.popups.text
+      placeholderTextColor: Util.alpha(Commons.Color.popups.text, 0.45)
     }
     CoordField {
       id: lonField
       width: (parent.width - parent.spacing) / 2
       adornPrefix: "long: "
-      foreground: Color.popups.text
-      placeholderTextColor: Util.alpha(Color.popups.text, 0.45)
+      foreground: Commons.Color.popups.text
+      placeholderTextColor: Util.alpha(Commons.Color.popups.text, 0.45)
     }
   }
 
@@ -187,8 +188,8 @@ Column {
     id: zoneField
     width: parent.width
     placeholderText: "IANA timezone, such as Asia/Jerusalem"
-    foreground: Color.popups.text
-    placeholderTextColor: Util.alpha(Color.popups.text, 0.45)
+    foreground: Commons.Color.popups.text
+    placeholderTextColor: Util.alpha(Commons.Color.popups.text, 0.45)
   }
 
   Row {
@@ -208,7 +209,7 @@ Column {
     width: parent.width
     visible: root.message !== ""
     text: root.message
-    color: Color.popups.text
+    color: Commons.Color.popups.text
     wrapMode: Text.WordWrap
     font.family: Style.font.family
     font.pixelSize: Style.font.caption
@@ -218,7 +219,7 @@ Column {
     width: parent.width
     visible: root.savedLocations && root.savedLocations.length > 0
     text: "Saved places"
-    color: Color.popups.text
+    color: Commons.Color.popups.text
     font.family: Style.font.family
     font.pixelSize: Style.font.bodySmall
     font.bold: true

@@ -69,31 +69,59 @@ The Events tab shows the next few notable events after the selected date, in chr
 - **Perigee and Apogee.** The Moon's closest and farthest approach in an anomalistic cycle.
 - **Solstices and Equinoxes.** Seasonal Sun events, included because they are useful nearby astronomical markers.
 
-Each card draws the Moon on the left at that event's phase, with a subtle size cue for closer/farther events.
+Each card draws the Moon on the left at that event's phase, with a subtle size cue for closer/farther events. Blood Moons and Blue Moons keep their red or blue tint in the calendar, cycle, and Sabbath lists too.
+
+## Requirements
+
+- Omarchy Quattro with the `omarchy-shell` plugin system. The plugin targets the 4.5 / 4.6 plugin APIs.
+- Nothing else at runtime. The phase, calendar, Sabbath, and event calculations are local JavaScript; the plugin is fully offline.
+- For development checks only: Node.js, Python 3, `qmllint`, and Quickshell (`qs`).
 
 ## Install
 
-From a git remote:
+Install from the public repository with the Omarchy CLI:
 
 ```bash
-omarchy plugin add <git-url> --enable
+omarchy plugin add https://github.com/android272/omarchy-lunar-sabbath.git --enable
 ```
 
-From this repository directory:
+The plugin ID is `io.github.android272.lunar-sabbath`. The manifest places it on the right side of the bar by default. If the widget does not appear immediately, rescan the shell plugin directory:
+
+```bash
+omarchy-shell shell rescanPlugins
+omarchy plugin enable io.github.android272.lunar-sabbath
+```
+
+To install from a local checkout instead:
 
 ```bash
 omarchy plugin validate .
-install_dir="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/lunar.sabbath"
+install_dir="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/io.github.android272.lunar-sabbath"
 rm -rf "$install_dir"
 mkdir -p "$install_dir"
 cp -a "$PWD"/. "$install_dir"/
 omarchy-shell shell rescanPlugins
-omarchy plugin enable lunar.sabbath
+omarchy plugin enable io.github.android272.lunar-sabbath
 ```
 
-Run that from the repository, not from your home directory. `cp -a .` from `~` tries to copy your home directory into the plugin folder. `enable` adds the widget to the bar. The manifest's default section is the right side. If enable says the plugin is not known, the rescan line above is the one to run; the command is `rescanPlugins`.
+Run that from the repository, not from your home directory. `cp -a .` from `~` tries to copy your home directory into the plugin folder. If enable says the plugin is not known, run the `rescanPlugins` line first.
 
 Settings are stored in `${XDG_STATE_HOME:-~/.local/state}/lunar-sabbath/settings.json`. The directory is mode `0700` and the file is mode `0600`. After the first save, that file wins over the `shell.json` seed (`displayMode`, `sabbathRule`, `newMoonBasis`). The same file stores the last selected tab.
+
+## Remove
+
+Disable the widget and remove the checkout:
+
+```bash
+omarchy plugin disable io.github.android272.lunar-sabbath
+omarchy plugin remove io.github.android272.lunar-sabbath --yes
+```
+
+Removing the plugin does not delete its saved settings. Delete them explicitly if you want a clean state:
+
+```bash
+rm -rf "${XDG_STATE_HOME:-$HOME/.local/state}/lunar-sabbath"
+```
 
 ## Checks
 
@@ -102,3 +130,7 @@ scripts/check.sh
 ```
 
 That runs the calculation tests, `omarchy plugin validate`, `qmllint`, and headless Quickshell smokes for the astronomy library, the drawn moon, and settings persistence. The smokes use a temporary state directory and do not enable the plugin.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

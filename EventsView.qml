@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 Column {
   id: root
@@ -12,7 +13,7 @@ Column {
     width: parent.width
     visible: !root.events || root.events.length === 0
     text: "No events found in the next year of this offline calculation."
-    color: Color.popups.text
+    color: Commons.Color.popups.text
     wrapMode: Text.WordWrap
     font.family: Style.font.family
     font.pixelSize: Style.font.bodySmall
@@ -31,9 +32,9 @@ Column {
       width: root.width
       implicitHeight: Math.max(moonSlot.height, body.implicitHeight) + Style.space(18)
       radius: Style.space(6)
-      color: hasAccent ? Util.alpha(accentColor, 0.08) : Util.alpha(Color.popups.text, 0.05)
+      color: hasAccent ? Util.alpha(accentColor, 0.08) : Util.alpha(Commons.Color.popups.text, 0.05)
       border.width: 1
-      border.color: hasAccent ? Util.alpha(accentColor, 0.45) : Util.alpha(Color.popups.text, 0.16)
+      border.color: hasAccent ? Util.alpha(accentColor, 0.45) : Util.alpha(Commons.Color.popups.text, 0.16)
 
       Row {
         id: row
@@ -52,9 +53,9 @@ Column {
             size: Style.space(48) * (card.moon.apparentScale || 1)
             phaseAngleDeg: card.moon.phaseAngleDeg || 0
             accent: card.accent
-            litColor: Color.popups.text
-            shadowColor: Color.popups.background
-            rimColor: Util.alpha(Color.popups.text, 0.85)
+            litColor: Commons.Color.popups.text
+            shadowColor: Commons.Color.popups.background
+            rimColor: Util.alpha(Commons.Color.popups.text, 0.85)
           }
         }
 
@@ -66,7 +67,7 @@ Column {
           Text {
             width: parent.width
             text: card.modelData.title || card.modelData.type || ""
-            color: card.hasAccent ? card.accentColor : Color.popups.text
+            color: card.hasAccent ? card.accentColor : Commons.Color.popups.text
             font.family: Style.font.family
             font.pixelSize: Style.font.body
             font.bold: true
@@ -77,7 +78,7 @@ Column {
             width: parent.width
             visible: !!(card.modelData.subtitle && card.modelData.subtitle !== card.modelData.title)
             text: card.modelData.subtitle || ""
-            color: Color.popups.text
+            color: Commons.Color.popups.text
             opacity: 0.72
             wrapMode: Text.WordWrap
             font.family: Style.font.family
@@ -87,7 +88,7 @@ Column {
           Text {
             width: parent.width
             text: card.modelData.whenLabel || ""
-            color: Color.popups.text
+            color: Commons.Color.popups.text
             opacity: 0.85
             wrapMode: Text.WordWrap
             font.family: Style.font.family
@@ -104,7 +105,7 @@ Column {
               return parts.join(" · ")
             }
             visible: text !== ""
-            color: Color.popups.text
+            color: Commons.Color.popups.text
             opacity: 0.75
             wrapMode: Text.WordWrap
             font.family: Style.font.family
@@ -115,7 +116,7 @@ Column {
             width: parent.width
             visible: !!card.modelData.obscurationLabel
             text: card.modelData.obscurationLabel || ""
-            color: Color.popups.text
+            color: Commons.Color.popups.text
             wrapMode: Text.WordWrap
             font.family: Style.font.family
             font.pixelSize: Style.font.bodySmall
@@ -125,7 +126,7 @@ Column {
             width: parent.width
             visible: !!card.modelData.visibility
             text: card.modelData.visibility || ""
-            color: Color.popups.text
+            color: Commons.Color.popups.text
             opacity: 0.85
             wrapMode: Text.WordWrap
             font.family: Style.font.family
@@ -136,7 +137,7 @@ Column {
             width: parent.width
             visible: !!card.modelData.note
             text: card.modelData.note || ""
-            color: Color.popups.text
+            color: Commons.Color.popups.text
             opacity: 0.55
             wrapMode: Text.WordWrap
             font.family: Style.font.family
@@ -150,7 +151,7 @@ Column {
   Text {
     width: parent.width
     text: "Times are offline approximations. Blue/black moons use the calendar-month definition. Blood moons are total lunar eclipses."
-    color: Color.popups.text
+    color: Commons.Color.popups.text
     opacity: 0.55
     wrapMode: Text.WordWrap
     font.family: Style.font.family

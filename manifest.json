@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "lunar.sabbath",
+  "id": "io.github.android272.lunar-sabbath",
   "name": "Lunar Sabbath",
-  "version": "0.1.0",
-  "author": "Lunar Sabbath",
+  "version": "1.0.0",
+  "author": "Andrew Pullins",
   "license": "MIT",
   "description": "Offline moon phase, calendar, cycle, and events companion with configurable lunar Sabbath rules.",
   "keywords": [

@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 Rectangle {
   id: root
@@ -63,11 +64,11 @@ Rectangle {
   radius: Style.space(5)
   color: mouse.containsMouse || selected
     ? Util.alpha(edge, selected ? 0.22 : 0.1)
-    : Util.alpha(Color.popups.text, 0.05)
+    : Util.alpha(Commons.Color.popups.text, 0.05)
   border.width: 1
-  border.color: selected ? edge : Util.alpha(Color.popups.text, 0.2)
+  border.color: selected ? edge : Util.alpha(Commons.Color.popups.text, 0.2)
 
-  readonly property color edge: gold ? "#e0b44c" : Color.popups.text
+  readonly property color edge: gold ? "#e0b44c" : Commons.Color.popups.text
 
   TextMetrics {
     id: iconMetrics
@@ -98,7 +99,7 @@ Rectangle {
         visible: root.hasIcon
         textFormat: Text.PlainText
         text: root.icon
-        color: Color.popups.text
+        color: Commons.Color.popups.text
         font.family: Style.font.family
         font.pixelSize: Style.font.icon
         font.letterSpacing: root.iconTracking
@@ -113,7 +114,7 @@ Rectangle {
       visible: root.hasLabel
       width: Math.min(implicitWidth, root.labelBudget)
       text: root.label
-      color: Color.popups.text
+      color: Commons.Color.popups.text
       font.family: Style.font.family
       font.pixelSize: Style.font.bodySmall
       font.bold: root.selected

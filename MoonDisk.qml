@@ -1,5 +1,5 @@
 import QtQuick
-import qs.Commons
+import qs.Commons as Commons
 
 // North-up moon diagram. Waxing light is on the right, waning light on the left.
 // Qt sizes the canvas image for the screen pixel ratio and paints in item
@@ -10,9 +10,9 @@ Item {
 
   property real phaseAngleDeg: 0
   property real size: 24
-  property color litColor: Color.popups.text
-  property color shadowColor: Color.popups.background
-  property color rimColor: Color.popups.text
+  property color litColor: Commons.Color.popups.text
+  property color shadowColor: Commons.Color.popups.background
+  property color rimColor: Commons.Color.popups.text
   property bool sabbath: false
   property string accent: ""
   readonly property color gold: "#e0b44c"

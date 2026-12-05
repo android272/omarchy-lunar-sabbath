@@ -1,12 +1,13 @@
 import QtQuick
 import Quickshell
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui as Ui
 
 Ui.BarWidget {
   id: root
 
-  moduleName: "lunar.sabbath"
+  moduleName: "io.github.android272.lunar-sabbath"
 
   readonly property bool opened: panelLoader.item ? panelLoader.item.opened === true : false
   readonly property bool popoutSwitchClosing: panelLoader.item
@@ -157,7 +158,7 @@ Ui.BarWidget {
         phaseAngleDeg: root.moonView ? root.moonView.phaseAngleDeg : 0
         sabbath: root.sabbathNow
         litColor: root.sabbathNow ? "#e0b44c" : button.foreground
-        shadowColor: root.bar ? root.bar.background : Color.bar.background
+        shadowColor: root.bar ? root.bar.background : Commons.Color.bar.background
         rimColor: root.sabbathNow ? "#e0b44c" : button.foreground
       }
 

@@ -276,7 +276,6 @@ Item {
     data.version = 1
     data.preferShellSeed = root.preferShellSeed === true
     settingsFile.setText(JSON.stringify(data, null, 2) + "\n")
-    permissionsTimer.restart()
   }
 
   // Remember the tab without locking the shell.json seed. A tab click is not
@@ -474,13 +473,9 @@ Item {
     printErrors: false
     onLoaded: root.hydrate(text())
     onLoadFailed: root.hydrate("")
-  }
-
-  Timer {
-    id: permissionsTimer
-    interval: 150
-    repeat: false
-    onTriggered: chmodProc.running = true
+    // Atomic writes replace the file with a default-mode temp file, so the
+    // permission fix has to wait until the rename has actually finished.
+    onSaved: chmodProc.running = true
   }
 
   Process {
